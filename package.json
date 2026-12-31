@@ -1,0 +1,28 @@
+{
+  "name": "legend-of-sri-lanka",
+  "version": "1.0.0",
+  "private": true,
+  "description": "A 3D browser fighting game with 36 fighters from Sri Lankan legend",
+  "homepage": "https://legendofsrilanka.pages.dev",
+  "author": "Yuwan Kavindu",
+  "license": "MIT",
+  "type": "module",
+  "keywords": [
+    "threejs",
+    "webgl",
+    "fighting-game",
+    "sri-lanka",
+    "sinhala"
+  ],
+  "scripts": {
+    "build": "node build.mjs",
+    "start": "node serve.mjs"
+  },
+  "dependencies": {
+    "@fontsource/stick-no-bills": "^6.0.0",
+    "esbuild": "^0.28.2",
+    "peerjs": "^1.5.5",
+    "qrcode-generator": "^2.0.4",
+    "three": "^0.188.0"
+  }
+}

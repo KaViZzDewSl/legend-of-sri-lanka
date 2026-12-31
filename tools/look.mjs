@@ -1,0 +1,2 @@
+import { build } from 'esbuild'; import fs from 'fs'; await build({ entryPoints: ['src/look.js'], bundle: true, format: 'esm', outfile: 'dev/look.js', logLevel: 'warning' }); fs.writeFileSync('dev/look.html', '<!doctype html><meta charset=utf-8><body><script type=module src=look.js></script>'); console.log('look ok');
+await build({ entryPoints: ['src/pano.js'], bundle: true, format: 'esm', outfile: 'dev/pano.js', logLevel: 'warning' }); fs.writeFileSync('dev/pano.html', '<!doctype html><meta charset=utf-8><body><script type=module src=pano.js></script>');

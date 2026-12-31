@@ -1,0 +1,5 @@
+#!/bin/bash
+# bash dev/faces.sh <outdir> [ids per row...] : all fighters, faces and whole bodies, in one studio light (built from src/look.js)
+cd "$(dirname "$0")/.."; O=$1; shift; mkdir -p "$O"; ./node_modules/.bin/esbuild src/look.js --bundle --format=esm --define:RB_BUILD=1 --outfile=dev/look.js --log-level=error || exit 1
+G=("$@"); [ ${#G[@]} = 0 ] && G=(sinha,vidula,ravana,gini,naga,gurulu mahasona,sona,kavi,malli,vega,mohini thadi,basic,shape,khanja,surya,sura kalu,angam,hima,neon,yanthra,labhiya tharu,thera,ulama,grahana,kinduri,gopalu sedas,kukka,dinel,gindari,party,andare)
+i=0; for g in "${G[@]}"; do i=$((i+1)); (p=(); for v in ${VIEW:-face body}; do p+=("{\"tab\":\"$v\",\"raw\":1,\"w\":1920,\"h\":$([ $v = face ] && echo 640 || echo 760),\"url\":\"look.html?ids=$g$([ $v = face ] && echo '&face=1&r=.35')\",\"name\":\"$v-$i\",\"do\":\"for(let i=0;i<350&&document.title!=='ready'&&!document.title.startsWith('ERR');i++)await new Promise(r=>setTimeout(r,100));return document.title\",\"wait\":200}"); done; (IFS=,; echo "[${p[*]}]") > "$O/_$i.json"; node dev/shot.mjs $((9400+i)) "$O" "$O/_$i.json" http://localhost:5211/) & [ $((i%3)) = 0 ] && wait; done; wait

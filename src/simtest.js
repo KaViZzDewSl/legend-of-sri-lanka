@@ -1,0 +1,5 @@
+import './nodedom.js'; import './view.js'; import './trio.js'; import './five.js'; import './own.js'; import './sig.js';
+import { Sim, AI, DT } from './sim.js'; import { ROSTER } from './roster.js';
+const seen = {}, win = {}; let long = 0; const how = {};
+const [PI, PN] = (process.argv[2] || '0/1').split('/').map(Number); for (const a of ROSTER.filter((_, i) => i % PN === PI)) for (const b of ROSTER) { const s = new Sim(a.id, b.id); s.resetRound(); const A = new AI(2), B = new AI(2); let n = 0; while (s.phase !== 'done' && n++ < 60 * 500) { s.step({ ...A.think(s, 0) }, { ...B.think(s, 1) }); for (const e of s.events) if (e.k === 'ko') how[e.how || (e.time ? 'time' : 'ko')] = (how[e.how || (e.time ? 'time' : 'ko')] || 0) + 1; for (const e of s.events) seen[e.k] = (seen[e.k] || 0) + 1; s.events.length = 0; for (const f of s.f) if (!isFinite(f.x + f.y + f.z + f.hp + f.yaw)) throw 'NaN ' + a.id; } if (s.phase !== 'done') { console.log('stuck', a.id, b.id, s.phase, s.f.map(f => f.st + f.t)); } const w = s.f[s.winner]?.id; win[w] = (win[w] || 0) + 1; long = Math.max(long, n / 60); }
+console.log(JSON.stringify({ seen, win, how, long }));

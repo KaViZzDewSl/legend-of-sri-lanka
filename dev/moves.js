@@ -1,0 +1,16 @@
+// Dev only: plays a move or an exchange in the real sim and draws it as a strip of frames, from the side. window.strip(a, b, script, every, n)
+import * as THREE from 'three'; import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
+import { FighterView, preload } from '../src/view.js'; import { texReady } from '../src/human.js'; import { Sim } from '../src/sim.js'; import '../src/trio.js'; import '../src/five.js'; import '../src/own.js'; import '../src/sig.js';
+const W = 300, H = 230, gl = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }); gl.setPixelRatio(1); gl.setSize(W, H, false); gl.setClearColor('#8c96a3', 1); gl.toneMapping = THREE.ACESFilmicToneMapping;
+const s = new THREE.Scene(); s.environment = new THREE.PMREMGenerator(gl).fromScene(new RoomEnvironment(), .04).texture; s.environmentIntensity = .7; const l = new THREE.DirectionalLight('#fff', 3); l.position.set(2, 5, 4); s.add(l); s.add(new THREE.GridHelper(12, 24, '#333', '#667')); const fl = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshBasicMaterial({ color: '#737e8b' })); fl.rotation.x = -Math.PI / 2; fl.position.y = -.004; s.add(fl);
+const cam = new THREE.PerspectiveCamera(30, W / H, .1, 40);
+window.strip = async (a, b, script, every = 4, n = 24, cols = 6, gap = 1.2) => {
+  await preload(a); await preload(b); const S = new Sim(a, b, { rounds: 2 }); S.resetRound(); S.phase = 'fight'; const F = [new FighterView(a, s, 1), new FighterView(b, s, 1)]; F[0].opp = F[1]; F[1].opp = F[0]; await texReady();
+  S.f[0].x = -gap / 2; S.f[1].x = gap / 2; S.f[0].z = S.f[1].z = 0; S.f[0].yaw = Math.PI / 2; S.f[1].yaw = -Math.PI / 2; const C = document.createElement('canvas'); C.width = W * cols; C.height = H * Math.ceil(n / cols); const x = C.getContext('2d'); let k = 0; x.font = '13px sans-serif'; x.fillStyle = '#fff';
+  for (let i = -30; k < n; i++) { if (i >= 0) { const I = [{ x: 0, y: 0, b: 0 }, { x: 0, y: 0, b: 0 }]; const st = S.stop > 0; script(S, i, I); S.step(I[0], I[1]); for (const e of S.events) { if (e.k === "hit") F[e.w].hurt(e.heavy, e); }; S.events.length = 0; F.forEach((v, j) => v.update(st ? 0 : 1 / 60, S.f[j], S, false, null)); } else F.forEach((v, j) => v.update(1 / 60, S.f[j], S, false, null));
+    if (i >= 0 && i % every === 0) { const m = (S.f[0].x + S.f[1].x) / 2, z = (S.f[0].z + S.f[1].z) / 2; cam.position.set(m, 1.25, z + 6); cam.lookAt(m, .85, z); gl.render(s, cam); x.drawImage(gl.domElement, k % cols * W, (k / cols | 0) * H); x.fillText(i + ' ' + S.f[0].st + ' / ' + S.f[1].st, k % cols * W + 6, (k / cols | 0) * H + 15); k++; } }
+  F.forEach(v => v.dispose()); C.style.cssText = 'display:block;width:100vw'; if (!window.KEEP) document.body.innerHTML = ''; document.body.style.cssText = 'margin:0;overflow:hidden;background:#222'; document.body.append(C); return S.f.map(f => f.st + ' ' + f.hp.toFixed(0));
+};
+
+// several pairs under each other: strips([[a, b], ...], script, every, n, gap)
+window.strips = async (L, script, every = 11, n = 12, gap = 1) => { document.body.innerHTML = ''; window.KEEP = 1; const o = []; for (const [a, b] of L) o.push(await strip(a, b, script, every, n, n, gap)); window.KEEP = 0; return o.map(x => x.join('/')).join(' '); };
